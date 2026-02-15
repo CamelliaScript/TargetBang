@@ -6,6 +6,7 @@ local player = Players.LocalPlayer
 local hugging = false
 local HugTrack
 local animatorConnection
+local dragging = false
 
 -- Limpiar GUI anterior
 if game.CoreGui:FindFirstChild("HUGUI") then
@@ -77,8 +78,25 @@ local function disableHug()
     end
 end
 
--- Toggle ON/OFF
+-- Detectar arrastre
+Button.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    elseif input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragging = true
+    end
+end)
+
+Button.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragging = true
+    end
+end)
+
+-- Toggle ON/OFF solo al click, no al arrastrar
 Button.MouseButton1Click:Connect(function()
+    if dragging then return end -- si arrastra, no hacer nada
+
     if not hugging then
         hugging = true
         Button.Text = "ON"
